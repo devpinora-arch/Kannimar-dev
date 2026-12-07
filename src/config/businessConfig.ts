@@ -1,25 +1,45 @@
 /**
  * Centralized Business Configuration
- * Defines confirmed commercial identity, contact parameters, and plant coordinates
+ * Defines confirmed commercial identity, branding, and contact parameters
  * for KANNIMAR Agro Processing.
  *
  * Reusable across Header, Footer, Contact Page, Sample Requests, and WhatsApp integrations.
- * Note: External endpoints and phone numbers use environment variables with fallback
- * defaults. Unverified items are strictly flagged.
  */
+
+export const BUSINESS_CONTACT = {
+  name: 'Kannimar Agro Processing',
+  email: 'kannimaragro@gmail.com',
+  mobileDisplay: '7708882917',
+  mobileInternational: '+917708882917',
+  whatsappDigits: '917708882917',
+  address: 'Kannimar Agro Processing, Koduvilarpatti, Theni - 625534.',
+  emailUrl: 'mailto:kannimaragro@gmail.com',
+  phoneUrl: 'tel:+917708882917',
+  whatsappUrl: 'https://wa.me/917708882917',
+} as const;
 
 export interface BusinessConfig {
   businessName: string;
   legalEntity: string;
   tagline: string;
+  logoPath: string;
   contactEmail: string;
+  emailUrl: string;
+  mobile: string;
   phoneNumber: string;
+  phoneDisplay: string;
+  phoneUrl: string;
+  whatsapp: string;
   whatsappNumber: string;
+  whatsappDisplay: string;
+  whatsappUrl: string;
   address: {
-    corridor: string;
-    state: string;
-    country: string;
     formatted: string;
+    street: string;
+    city: string;
+    state: string;
+    pincode: string;
+    country: string;
     isVerified: boolean;
   };
   businessHours: string;
@@ -33,26 +53,36 @@ export interface BusinessConfig {
 }
 
 export const BUSINESS_CONFIG: BusinessConfig = {
-  businessName: 'KANNIMAR Agro Processing',
+  businessName: BUSINESS_CONTACT.name,
   legalEntity: 'Kannimar Agro Processing Private Limited',
   tagline: 'Rooted in Nature. Crafted for Quality.',
-  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'enquiries@kannimaragro.com',
-  phoneNumber: import.meta.env.VITE_CONTACT_PHONE || '+91 99999 99999',
-  whatsappNumber: import.meta.env.VITE_WHATSAPP_PHONE || '919999999999',
+  logoPath: '/logo.jpg',
+  contactEmail: BUSINESS_CONTACT.email,
+  emailUrl: 'mailto:kannimaragro@gmail.com',
+  mobile: '7708882917',
+  phoneNumber: '7708882917',
+  phoneDisplay: '7708882917',
+  phoneUrl: 'tel:+917708882917',
+  whatsapp: '7708882917',
+  whatsappNumber: '917708882917',
+  whatsappDisplay: '7708882917',
+  whatsappUrl: 'https://wa.me/917708882917',
   address: {
-    corridor: 'Agricultural Processing Corridor',
+    formatted: 'Kannimar Agro Processing, Koduvilarpatti, Theni - 625534.',
+    street: 'Koduvilarpatti',
+    city: 'Theni',
     state: 'Tamil Nadu',
+    pincode: '625534',
     country: 'India',
-    formatted: 'Agricultural Processing Corridor, Tamil Nadu, India',
-    isVerified: false, // Flagged pending exact survey / plot registration documentation
+    isVerified: true,
   },
   businessHours: 'Monday – Saturday: 9:00 AM – 6:00 PM IST',
   websiteUrl: 'https://kannimaragro.com',
   verificationFlags: {
-    isAddressVerified: false,
-    isPhoneVerified: false,
-    isEmailVerified: false,
-    isSmtpConfigured: Boolean(import.meta.env.VITE_SMTP_HOST),
+    isAddressVerified: true,
+    isPhoneVerified: true,
+    isEmailVerified: true,
+    isSmtpConfigured: false,
   },
 };
 
@@ -60,12 +90,10 @@ export const BUSINESS_CONFIG: BusinessConfig = {
  * Generates official click-to-chat WhatsApp enquiry link with URL-encoded message.
  */
 export function generateWhatsAppUrl(productOrSubject?: string): string {
-  const base = `https://wa.me/${BUSINESS_CONFIG.whatsappNumber}`;
+  const base = BUSINESS_CONTACT.whatsappUrl;
   if (!productOrSubject) {
-    const text = `Hello ${BUSINESS_CONFIG.businessName}, I would like to enquire about your agricultural processing ingredients.`;
-    return `${base}?text=${encodeURIComponent(text)}`;
+    return base;
   }
-  const text = `Hello ${BUSINESS_CONFIG.businessName}, I would like to enquire about ${productOrSubject}. Please share product specifications, packaging options, and pricing.`;
+  const text = `Hello ${BUSINESS_CONTACT.name}, I would like to enquire about ${productOrSubject}.`;
   return `${base}?text=${encodeURIComponent(text)}`;
 }
-

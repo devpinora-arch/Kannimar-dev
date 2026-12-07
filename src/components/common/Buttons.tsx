@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../../config/businessConfig';
 
 interface ButtonProps {
   children: React.ReactNode;
@@ -99,17 +100,17 @@ export const WhatsAppButton: React.FC<{
   className?: string;
   children?: React.ReactNode;
 }> = ({
-  phoneNumber = '919999999999',
+  phoneNumber,
   productName,
   className = '',
   children,
 }) => {
-  const configuredNumber = import.meta.env.VITE_WHATSAPP_PHONE || phoneNumber;
-  const message = productName
-    ? `Hello Kannimar Agro Processing, I am interested in ordering/inquiring about ${productName}. Please share specifications and wholesale rates.`
-    : 'Hello Kannimar Agro Processing, I would like to enquire about your dehydrated agro products and bulk supply terms.';
-
-  const encodedUrl = `https://wa.me/${configuredNumber}?text=${encodeURIComponent(message)}`;
+  const targetNumber = (phoneNumber || BUSINESS_CONTACT.whatsappDigits).replace(/[^0-9]/g, '');
+  const encodedUrl = productName
+    ? `https://wa.me/${targetNumber}?text=${encodeURIComponent(
+        `Hello ${BUSINESS_CONTACT.name}, I would like to enquire about ${productName}.`
+      )}`
+    : `https://wa.me/${targetNumber}`;
 
   return (
     <a

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Mail, Phone, Clock, MapPin } from 'lucide-react';
-import { BUSINESS_CONFIG } from '../../config/businessConfig';
+import { Mail, Phone, Clock, MapPin, MessageSquare } from 'lucide-react';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../../config/businessConfig';
 import { WhatsAppButton } from '../common/Buttons';
 
 /**
@@ -27,10 +27,10 @@ export const ContactInfoCards: React.FC = () => {
                 Email Inquiries
               </span>
               <a
-                href={`mailto:${BUSINESS_CONFIG.contactEmail}`}
+                href={BUSINESS_CONTACT.emailUrl}
                 className="font-medium text-[#2C190F] hover:text-[#496845] transition-colors"
               >
-                {BUSINESS_CONFIG.contactEmail}
+                {BUSINESS_CONTACT.email}
               </a>
               <p className="text-[11px] text-[#736760] mt-0.5">
                 Technical quotes &amp; corporate inquiries
@@ -48,13 +48,36 @@ export const ContactInfoCards: React.FC = () => {
                 Sales Hotline
               </span>
               <a
-                href={`tel:${BUSINESS_CONFIG.phoneNumber.replace(/\s+/g, '')}`}
+                href={BUSINESS_CONTACT.phoneUrl}
                 className="font-medium text-[#2C190F] hover:text-[#ED8619] transition-colors"
               >
-                {BUSINESS_CONFIG.phoneNumber}
+                {BUSINESS_CONTACT.mobileDisplay}
               </a>
               <p className="text-[11px] text-[#736760] mt-0.5">
                 Direct phone consultation with trade desk
+              </p>
+            </div>
+          </div>
+
+          {/* WhatsApp Direct Desk */}
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-2xl bg-[#EAF7EE] text-[#25D366] flex items-center justify-center shrink-0 mt-0.5">
+              <MessageSquare className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="block text-xs uppercase font-bold tracking-wider text-[#736760] mb-0.5">
+                WhatsApp Desk
+              </span>
+              <a
+                href={BUSINESS_CONTACT.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#2C190F] hover:text-[#25D366] transition-colors"
+              >
+                {BUSINESS_CONTACT.mobileDisplay}
+              </a>
+              <p className="text-[11px] text-[#736760] mt-0.5">
+                Direct click-to-chat messaging
               </p>
             </div>
           </div>
@@ -69,7 +92,7 @@ export const ContactInfoCards: React.FC = () => {
                 Processing Plant Corridor
               </span>
               <p className="font-medium text-[#2C190F]">
-                {BUSINESS_CONFIG.address.formatted}
+                {BUSINESS_CONTACT.address}
               </p>
               <p className="text-[11px] text-[#736760] mt-0.5">
                 Facility appointments arranged via commercial desk

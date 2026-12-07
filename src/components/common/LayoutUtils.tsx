@@ -1,6 +1,7 @@
 import React from 'react';
-import { Mail, Phone, MapPin, Clock, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, MessageSquare, AlertTriangle, RefreshCw } from 'lucide-react';
 import { PrimaryButton } from './Buttons';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../../config/businessConfig';
 
 export const PageContainer: React.FC<{
   children: React.ReactNode;
@@ -59,37 +60,53 @@ export const ContactInfoCard: React.FC<{ className?: string }> = ({ className = 
   return (
     <div className={`bg-white rounded-2xl p-6 sm:p-8 border border-[#D9CABE] shadow-sm ${className}`}>
       <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2C190F] mb-6">
-        Kannimar Agro Processing
+        {BUSINESS_CONFIG.businessName}
       </h3>
       <ul className="space-y-4 text-sm sm:text-base text-[#4A3E38]">
         <li className="flex items-start gap-3">
           <MapPin className="w-5 h-5 text-[#496845] shrink-0 mt-1" />
           <div>
-            <strong className="block text-[#2C190F]">Manufacturing & Dehydration Plant</strong>
-            <span>Agricultural Processing Corridor, Tamil Nadu, India</span>
+            <strong className="block text-[#2C190F]">Manufacturing &amp; Dehydration Plant</strong>
+            <span>{BUSINESS_CONFIG.address.formatted}</span>
           </div>
         </li>
         <li className="flex items-start gap-3">
           <Mail className="w-5 h-5 text-[#496845] shrink-0 mt-1" />
           <div>
             <strong className="block text-[#2C190F]">Commercial Desk</strong>
-            <a href="mailto:commercial@kannimaragro.example" className="hover:text-[#496845]">
-              commercial@kannimaragro.example
+            <a href={BUSINESS_CONFIG.emailUrl} className="hover:text-[#496845]">
+              {BUSINESS_CONFIG.contactEmail}
             </a>
           </div>
         </li>
         <li className="flex items-start gap-3">
           <Phone className="w-5 h-5 text-[#496845] shrink-0 mt-1" />
           <div>
-            <strong className="block text-[#2C190F]">Direct Inquiries / WhatsApp</strong>
-            <span>+91 99999 99999 (Commercial Office)</span>
+            <strong className="block text-[#2C190F]">Direct Inquiries / Phone</strong>
+            <a href={BUSINESS_CONTACT.phoneUrl} className="hover:text-[#496845]">
+              {BUSINESS_CONTACT.mobileDisplay}
+            </a>
+          </div>
+        </li>
+        <li className="flex items-start gap-3">
+          <MessageSquare className="w-5 h-5 text-[#25D366] shrink-0 mt-1" />
+          <div>
+            <strong className="block text-[#2C190F]">WhatsApp Desk</strong>
+            <a
+              href={BUSINESS_CONTACT.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#25D366]"
+            >
+              {BUSINESS_CONTACT.mobileDisplay}
+            </a>
           </div>
         </li>
         <li className="flex items-start gap-3">
           <Clock className="w-5 h-5 text-[#496845] shrink-0 mt-1" />
           <div>
             <strong className="block text-[#2C190F]">Operating Hours</strong>
-            <span>Mon — Sat: 08:30 AM – 06:30 PM IST</span>
+            <span>{BUSINESS_CONFIG.businessHours}</span>
           </div>
         </li>
       </ul>

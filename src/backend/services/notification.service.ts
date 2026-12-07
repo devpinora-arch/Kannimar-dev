@@ -40,7 +40,7 @@ export class NotificationService {
     );
 
     const queuedAt = new Date().toISOString();
-    const recipient = process.env.NOTIFICATION_RECIPIENT || 'enquiries@kannimaragro.com';
+    const recipient = process.env.NOTIFICATION_RECIPIENT || 'kannimaragro@gmail.com';
 
     if (!isSmtpConfigured) {
       // Documented behavior: record status as PENDING when credentials are not configured
@@ -87,7 +87,7 @@ export class NotificationService {
     );
 
     const queuedAt = new Date().toISOString();
-    const recipient = process.env.NOTIFICATION_RECIPIENT || 'samples@kannimaragro.com';
+    const recipient = process.env.NOTIFICATION_RECIPIENT || 'kannimaragro@gmail.com';
 
     if (!isSmtpConfigured) {
       return {

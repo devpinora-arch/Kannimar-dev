@@ -3,7 +3,7 @@ import { ContactHero } from '../components/contact/ContactHero';
 import { ContactInfoCards } from '../components/contact/ContactInfoCards';
 import { ContactEnquiryForm } from '../components/contact/ContactEnquiryForm';
 import { MapPin, ShieldCheck } from 'lucide-react';
-import { BUSINESS_CONFIG } from '../config/businessConfig';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../config/businessConfig';
 
 /**
  * ContactPage Component

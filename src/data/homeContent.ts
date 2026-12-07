@@ -110,10 +110,10 @@ export const NAV_LINKS = [
 
 export const FOOTER_SECTIONS = {
   about: {
-    title: 'KANNIMAR AGRO PROCESSING',
+    title: 'Kannimar Agro Processing',
     description: 'Premier agro-processing and value-addition enterprise delivering dehydrated vegetable powders, fruit concentrates, and heritage spices.',
-    location: 'Agricultural Processing Corridor, Tamil Nadu, India',
-    email: 'commercial@kannimaragro.example',
+    location: 'Kannimar Agro Processing, Koduvilarpatti, Theni - 625534.',
+    email: 'kannimaragro@gmail.com',
   },
   categories: [
     { label: 'Leafy & Cruciferous Greens', path: '/products?category=leafy-cruciferous-greens' },

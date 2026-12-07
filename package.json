@@ -8,11 +8,16 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "test:contact": "node --experimental-strip-types scripts/verify-contact-config.mjs",
+    "test:sample-requests": "node scripts/test-sample-requests-suite.cjs",
+    "test:auth": "node scripts/verify-auth-suite.cjs",
+    "test": "node --experimental-strip-types scripts/verify-contact-config.mjs",
     "db:migrate": "node src/backend/database/scripts/migrate.mjs",
     "db:check": "node src/backend/database/scripts/check-connection.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^6.0.2",
+    "@tanstack/react-query": "^5.105.3",
     "lucide-react": "^1.63.0",
     "pg": "^8.23.1",
     "react": "^19.3.1",

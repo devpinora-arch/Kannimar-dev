@@ -5,9 +5,16 @@ import { PrimaryButton, SecondaryButton } from '../common/Buttons';
 export const HomeHero: React.FC = () => {
   return (
     <section className="relative isolate w-full min-h-[620px] sm:min-h-[680px] lg:min-h-[720px] flex items-center bg-[#2C190F] overflow-hidden">
-      {/* Background Produce Image */}
+      {/* Background Produce Image with LCP Optimization */}
       <img
         src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=80"
+        srcSet="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1024&q=80 1024w, https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=80 1920w"
+        sizes="100vw"
+        width={1920}
+        height={1080}
+        loading="eager"
+        decoding="sync"
+        {...({ fetchPriority: 'high' } as any)}
         alt="Fresh agricultural produce and farm harvest"
         className="absolute inset-0 z-0 w-full h-full object-cover object-center"
         aria-hidden="true"

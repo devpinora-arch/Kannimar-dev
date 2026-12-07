@@ -3,6 +3,8 @@ import { PageContainer } from '../components/common/LayoutUtils';
 import { SectionHeading, Breadcrumb } from '../components/common/CommonUI';
 import { PrimaryButton, SecondaryButton, WhatsAppButton } from '../components/common/Buttons';
 import { TextInput, TextAreaInput, SelectInput } from '../components/common/EnquiryFormFields';
+import { useProducts } from '../query/useProductsQuery';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../config/businessConfig';
 
 /* =========================================================================
    3. ABOUT US PAGE (8 CANONICAL SECTIONS)
@@ -454,11 +456,9 @@ export const ContactPage: React.FC = () => {
             <div className="bg-white p-8 rounded-3xl border border-[#D9CABE] shadow-xs">
               <h3 className="font-serif text-xl font-bold text-[#2C190F] mb-4">Plant Coordinates</h3>
               <p className="text-sm text-[#4A3E38] leading-relaxed mb-6">
-                <strong>Kannimar Agro Processing</strong>
+                <strong>{BUSINESS_CONFIG.businessName}</strong>
                 <br />
-                Agricultural Processing Corridor
-                <br />
-                Tamil Nadu, India
+                {BUSINESS_CONFIG.address.formatted}
               </p>
               <div className="pt-4 border-t border-[#D9CABE] space-y-3">
                 <WhatsAppButton className="w-full text-center" />
@@ -478,6 +478,7 @@ export const ContactPage: React.FC = () => {
    6. SAMPLE REQUEST PAGE (B2B QUALIFICATION FLOW)
    ========================================================================= */
 export const RequestSamplePage: React.FC = () => {
+  const { data: liveProducts = [] } = useProducts();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -486,9 +487,14 @@ export const RequestSamplePage: React.FC = () => {
     company: '',
     designation: '',
     address: '',
-    products: 'mango-powder',
+    products: '',
     volume: '1-5 MT',
   });
+
+  const productOptions =
+    liveProducts.length > 0
+      ? liveProducts.map((p) => ({ value: p.slug, label: `${p.name} (${p.category})` }))
+      : [{ value: 'general', label: 'Commercial Wholesale Catalogue' }];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -566,14 +572,7 @@ export const RequestSamplePage: React.FC = () => {
                   name="products"
                   value={form.products}
                   onChange={(e) => setForm({ ...form, products: e.target.value })}
-                  options={[
-                    { value: 'mango-powder', label: 'Spray-Dried Mango Powder' },
-                    { value: 'beetroot-powder', label: 'Spray-Dried Beetroot Powder' },
-                    { value: 'moringa-powder', label: 'Organic Moringa Powder' },
-                    { value: 'tomato-powder', label: 'Spray-Dried Tomato Powder' },
-                    { value: 'onion-powder', label: 'Dehydrated White Onion Powder' },
-                    { value: 'spices', label: 'Kannimar Heritage Spices' },
-                  ]}
+                  options={productOptions}
                   required
                 />
                 <SelectInput

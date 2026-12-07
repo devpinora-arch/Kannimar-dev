@@ -13,6 +13,7 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
 body {
@@ -22,6 +23,7 @@ body {
   background-color: var(--color-primary-cream);
   color: var(--color-text-body);
   line-height: 1.6;
+  overflow-x: hidden;
 }
 
 #root {
@@ -91,9 +93,80 @@ select:focus-visible {
   border-radius: 2px;
 }
 
-/* Responsive Image Containers */
-img {
-  max-width: 100%;
-  height: auto;
+/* Responsive Image Containers inside base layer */
+@layer base {
+  img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+}
+
+/* Header Brand Logo Component */
+.site-header-brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.site-header-logo {
   display: block;
+  width: auto;
+  height: 34px;
+  max-height: 34px;
+  max-width: min(135px, 42vw);
+  object-fit: contain;
+  object-position: left center;
+  flex-shrink: 0;
+}
+
+@media (min-width: 360px) {
+  .site-header-logo {
+    height: 38px;
+    max-height: 38px;
+    max-width: min(160px, 45vw);
+  }
+}
+
+@media (min-width: 480px) {
+  .site-header-logo {
+    height: 42px;
+    max-height: 42px;
+    max-width: 180px;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-header-logo {
+    height: 46px;
+    max-height: 46px;
+    max-width: 210px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-header-logo {
+    height: 50px;
+    max-height: 50px;
+    max-width: 230px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-header-logo {
+    height: 54px;
+    max-height: 54px;
+    max-width: 260px;
+  }
+}
+
+.drawer-header-logo {
+  display: block;
+  width: auto;
+  height: 36px;
+  max-height: 36px;
+  max-width: 160px;
+  object-fit: contain;
+  flex-shrink: 0;
 }

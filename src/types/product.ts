@@ -25,6 +25,7 @@ export interface Category {
 export interface Product {
   id: string;
   slug: string;
+  productCode?: string;
   name: string;
   categoryId: string;
   category: ProductCategoryName;
@@ -32,10 +33,16 @@ export interface Product {
   shortDescription: string;
   fullDescription: string;
   description?: string; // backwards compatibility
+  unitPrice?: number;
+  currency?: string;
+  gstMode?: 'GST_INCLUDED' | 'GST_EXCLUDED';
+  gstPercentage?: number;
+  hsnCode?: string | null;
   benefits: string[];
   applications: string[];
   imageUrl: string;
   image?: string; // backwards compatibility
+  images?: string[];
   status: ProductStatus;
   displayOrder: number;
   isActive: boolean;

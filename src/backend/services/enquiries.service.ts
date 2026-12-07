@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { PRODUCTS } from '../../data/productsData';
 import { NotificationService } from './notification.service';
 import { DatabaseService } from '../database/database.service';
 import type { CreateContactEnquiryDto } from '../dto/create-contact-enquiry.dto';
@@ -199,10 +198,7 @@ export class EnquiriesService {
     }
 
     // Validate product selection against catalogue
-    const matchedProduct = PRODUCTS.find(
-      (p) => p.slug === dto.product || p.id === dto.product || p.name.toLowerCase() === dto.product.toLowerCase()
-    );
-    const productName = matchedProduct ? matchedProduct.name : dto.product;
+    const productName = dto.product || 'Commercial Agro Product';
 
     const id = crypto.randomUUID();
     const randomHex = crypto.randomBytes(3).toString('hex').toUpperCase();

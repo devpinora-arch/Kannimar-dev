@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,7 +8,8 @@ import {
   type CreateSampleRequestDto,
 } from '../../backend/dto/create-sample-request.dto';
 import { EnquiryService, type EnquirySubmissionResult } from '../../services/enquiryService';
-import { CATEGORIES, PRODUCTS } from '../../data/productsData';
+import { CATEGORIES } from '../../data/productsData';
+import { useProducts } from '../../query/useProductsQuery';
 import { PrimaryButton } from '../common/Buttons';
 
 /**
@@ -19,9 +20,10 @@ import { PrimaryButton } from '../common/Buttons';
 export const SampleRequestForm: React.FC = () => {
   const [searchParams] = useSearchParams();
   const preselectedProductSlug = searchParams.get('product') || '';
+  const { data: products = [] } = useProducts();
 
-  // Validate if preselected product slug exists in catalogue
-  const matchedPreselectedProduct = PRODUCTS.find(
+  // Validate if preselected product slug exists in live catalogue
+  const matchedPreselectedProduct = products.find(
     (p) => p.slug === preselectedProductSlug || p.id === preselectedProductSlug
   );
 
@@ -34,6 +36,7 @@ export const SampleRequestForm: React.FC = () => {
   const {
     register,
     handleSubmit,
+    setValue,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<CreateSampleRequestDto>({
@@ -57,10 +60,21 @@ export const SampleRequestForm: React.FC = () => {
     },
   });
 
+  // Sync preselected product once products load from API
+  useEffect(() => {
+    if (matchedPreselectedProduct) {
+      if (!selectedCategory) {
+        setSelectedCategory(matchedPreselectedProduct.categoryId);
+      }
+      setValue('productCategory', matchedPreselectedProduct.categoryId);
+      setValue('product', matchedPreselectedProduct.slug);
+    }
+  }, [matchedPreselectedProduct, setValue, selectedCategory]);
+
   // Filter products by selected category if user changes category
   const filteredProducts = selectedCategory
-    ? PRODUCTS.filter((p) => p.categoryId === selectedCategory)
-    : PRODUCTS;
+    ? products.filter((p) => p.categoryId === selectedCategory)
+    : products;
 
   const onSubmit = async (values: CreateSampleRequestDto) => {
     setServerError(null);

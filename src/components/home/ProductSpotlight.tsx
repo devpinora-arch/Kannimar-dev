@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { PRODUCT_SPOTLIGHTS } from '../../data/homeContent';
+import { useProducts } from '../../query/useProductsQuery';
 import type { ProductSpotlightItem } from '../../types/product';
 import { SectionHeading, ApplicationChip } from '../common/CommonUI';
 import { PrimaryButton, WhatsAppButton } from '../common/Buttons';
@@ -74,21 +74,66 @@ export const ProductSpotlightItemCard: React.FC<{
 };
 
 export const ProductSpotlights: React.FC = () => {
+  const { data: products = [], isLoading, error, refetch } = useProducts();
+
+  // Pick up to 3 featured active products dynamically from live API
+  const spotlightProducts: ProductSpotlightItem[] = products.slice(0, 3).map((prod) => ({
+    id: prod.id,
+    slug: prod.slug,
+    name: prod.name,
+    category: prod.category,
+    badge: prod.unitPrice ? `₹${prod.unitPrice} / Unit` : 'Wholesale Grade',
+    description: prod.shortDescription || prod.fullDescription,
+    applications:
+      prod.applications && prod.applications.length > 0
+        ? prod.applications
+        : ['Culinary & Food Processing', 'Industrial Wholesale Formulations'],
+    image:
+      prod.imageUrl ||
+      prod.image ||
+      'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80',
+  }));
+
   return (
     <section className="py-24 bg-[#FAF6ED] border-y border-[#D9CABE]/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Ingredient Spotlights"
           title="Engineered for Consistency & Stability"
-          subtitle="Discover our most widely specified dehydrated botanical and fruit ingredients, produced under strict microbiological control."
+          subtitle="Discover our certified commercial agricultural products, processed under strict quality and batch control."
           centered={true}
         />
 
-        <div className="space-y-12 sm:space-y-16">
-          {PRODUCT_SPOTLIGHTS.map((item, idx) => (
-            <ProductSpotlightItemCard key={item.id} item={item} index={idx} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-8 h-8 rounded-full border-3 border-stone-200 border-t-[#2D4739] animate-spin" />
+              <span className="text-xs uppercase tracking-wider font-semibold text-stone-500">
+                Loading ingredient spotlights...
+              </span>
+            </div>
+          </div>
+        ) : error ? (
+          <div className="text-center py-12 bg-white rounded-2xl border border-red-200 p-6 max-w-md mx-auto">
+            <p className="text-sm text-red-600 mb-4">Unable to load ingredient spotlights.</p>
+            <button
+              onClick={() => refetch()}
+              className="text-xs font-semibold px-4 py-2 bg-[#2D4739] text-white rounded-lg hover:bg-[#203328] transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+        ) : spotlightProducts.length === 0 ? (
+          <div className="text-center py-12 bg-white rounded-2xl border border-[#D9CABE] p-8 max-w-md mx-auto">
+            <p className="text-sm text-[#736760]">No spotlight products available in catalogue.</p>
+          </div>
+        ) : (
+          <div className="space-y-12 sm:space-y-16">
+            {spotlightProducts.map((item, idx) => (
+              <ProductSpotlightItemCard key={item.id} item={item} index={idx} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

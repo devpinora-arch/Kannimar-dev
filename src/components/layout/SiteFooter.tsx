@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sprout, MapPin, Mail, AlertCircle } from 'lucide-react';
+import { MapPin, Mail, Phone, MessageSquare, AlertCircle } from 'lucide-react';
 import { FOOTER_SECTIONS } from '../../data/homeContent';
-import { BUSINESS_CONFIG } from '../../config/businessConfig';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../../config/businessConfig';
 
 const CURRENT_YEAR = 2026;
 
@@ -15,31 +15,42 @@ export const SiteFooter: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 pb-12 border-b border-white/10">
           {/* Column 1: Brand Profile */}
           <div className="flex flex-col">
-            <Link to="/" className="flex items-center gap-2.5 mb-4 group inline-block">
-              <div className="w-9 h-9 rounded-full bg-[#496845] flex items-center justify-center text-white">
-                <Sprout className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-serif text-xl font-bold tracking-tight text-white">
-                  KANNIMAR
-                </span>
-                <span className="text-[9px] uppercase font-bold tracking-widest text-[#E0B85C]">
-                  Agro Processing
-                </span>
-              </div>
+            <Link to="/" className="mb-4 inline-block focus:outline-hidden">
+              <img
+                src="/logo.jpg"
+                alt="Kannimar Agro Processing"
+                className="h-12 w-auto object-contain rounded-md"
+              />
             </Link>
             <p className="text-sm text-white/70 leading-relaxed mb-6">
               {FOOTER_SECTIONS.about.description}
             </p>
-            <div className="space-y-2 text-xs text-white/60">
+            <div className="space-y-2.5 text-xs text-white/60">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#ED8619] shrink-0 mt-0.5" />
                 <span>{BUSINESS_CONFIG.address.formatted}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#ED8619] shrink-0" />
-                <a href={`mailto:${BUSINESS_CONFIG.contactEmail}`} className="hover:text-white transition-colors">
+                <a href={BUSINESS_CONFIG.emailUrl} className="hover:text-white transition-colors">
                   {BUSINESS_CONFIG.contactEmail}
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-[#ED8619] shrink-0" />
+                <a href={BUSINESS_CONFIG.phoneUrl} className="hover:text-white transition-colors">
+                  {BUSINESS_CONFIG.phoneDisplay}
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <MessageSquare className="w-4 h-4 text-[#25D366] shrink-0" />
+                <a
+                  href={BUSINESS_CONFIG.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors"
+                >
+                  WhatsApp: {BUSINESS_CONFIG.whatsappDisplay}
                 </a>
               </div>
             </div>

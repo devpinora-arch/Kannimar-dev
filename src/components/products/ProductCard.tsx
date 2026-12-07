@@ -1,8 +1,12 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CheckCircle2, ArrowRight, ShoppingBag, Check } from 'lucide-react';
 import type { Product, CategoryTheme } from '../../types/product';
 import { ApplicationChip } from '../common/CommonUI';
+import { OptimizedImage } from '../common/OptimizedImage';
+import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../../config/businessConfig';
 
 interface ProductCardProps {
   product: Product;
@@ -10,6 +14,12 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, theme = 'green' }) => {
+  const { addToCart } = useCart();
+  const { isAuthenticated, user } = useAuth();
+  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+
   // Theme color maps for borders and subtle accents
   const themeStyles = {
     green: {
@@ -44,10 +54,33 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, theme = 'gree
     },
   }[theme];
 
-  // Specific WhatsApp enquiry message per Step 9
-  const whatsappNumber = import.meta.env.VITE_WHATSAPP_PHONE || '919999999999';
-  const enquiryMessage = `Hello KANNIMAR, I am interested in your ${product.name}. Please share product details, packaging options, minimum order quantity, and pricing.`;
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(enquiryMessage)}`;
+  // Specific WhatsApp enquiry message
+  const enquiryMessage = encodeURIComponent(
+    `Hello ${BUSINESS_CONTACT.name}, I would like to enquire about ${product.name}.`
+  );
+  const whatsappUrl = `${BUSINESS_CONTACT.whatsappUrl}?text=${enquiryMessage}`;
+
+  const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      navigate(`/login?redirect=/products/${product.slug}`);
+      return;
+    }
+    if (user?.role === 'ADMIN') {
+      alert('Admin accounts cannot manage customer shopping carts. Please use a customer account.');
+      return;
+    }
+
+    try {
+      setAdding(true);
+      await addToCart(product.id, 1);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    } catch (err: any) {
+      alert(err.message || 'Failed to add item to cart');
+    } finally {
+      setAdding(false);
+    }
+  };
 
   return (
     <article
@@ -55,26 +88,41 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, theme = 'gree
     >
       {/* Product Image Showcase */}
       <div className="relative w-full aspect-4/3 overflow-hidden bg-stone-100">
-        <img
+        <OptimizedImage
           src={product.imageUrl || product.image}
           alt={`${product.name} - ${product.category}`}
-          className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-          loading="lazy"
+          className="hover:scale-105 transition-transform duration-500"
+          width={600}
+          height={450}
+          responsiveWidths={[320, 480, 640]}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
-        <div className="absolute top-3 left-3">
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1 pointer-events-none">
           <span className={`text-[11px] uppercase font-bold tracking-wider px-3 py-1 rounded-full shadow-xs ${themeStyles.badge}`}>
             {product.category}
           </span>
+          {product.productCode && (
+            <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-white/90 text-stone-700 shadow-xs">
+              {product.productCode}
+            </span>
+          )}
         </div>
       </div>
 
       {/* Card Content Body */}
       <div className="flex-1 flex flex-col p-6 sm:p-7">
-        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2C190F] tracking-tight mb-1">
-          <Link to={`/products/${product.slug}`} className="hover:text-[#ED8619] transition-colors">
-            {product.name}
-          </Link>
-        </h3>
+        <div className="flex items-start justify-between gap-2 mb-1">
+          <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2C190F] tracking-tight">
+            <Link to={`/products/${product.slug}`} className="hover:text-[#ED8619] transition-colors">
+              {product.name}
+            </Link>
+          </h3>
+          {product.unitPrice !== undefined && product.unitPrice > 0 && (
+            <span className="shrink-0 font-serif font-bold text-lg text-[#2D4739]">
+              ₹{product.unitPrice.toLocaleString('en-IN')}
+            </span>
+          )}
+        </div>
 
         {product.botanicalName && (
           <p className="text-xs italic text-[#736760] mb-3">
@@ -115,10 +163,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, theme = 'gree
 
         {/* Card Footer Actions */}
         <div className="mt-auto pt-5 border-t border-[#F2ECE3] flex flex-col gap-2.5">
+          {/* Add to Cart button */}
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={adding}
+            className={`w-full inline-flex items-center justify-center gap-2 font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-lg transition-colors shadow-xs ${
+              added
+                ? 'bg-emerald-600 text-white'
+                : 'bg-[#2D4739] hover:bg-[#1E3026] text-white'
+            }`}
+          >
+            {added ? (
+              <>
+                <Check className="w-4 h-4" />
+                <span>Added to Cart!</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-4 h-4" />
+                <span>{adding ? 'Adding...' : 'Add to Cart'}</span>
+              </>
+            )}
+          </button>
+
           {/* Primary View Details Navigation */}
           <Link
             to={`/products/${product.slug}`}
-            className="w-full inline-flex items-center justify-center font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-lg bg-[#F8F6F0] hover:bg-[#FAF4E8] text-[#2C190F] border border-[#D9CABE] transition-colors group"
+            className="w-full inline-flex items-center justify-center font-semibold text-xs sm:text-sm py-2 px-4 rounded-lg bg-[#F8F6F0] hover:bg-[#FAF4E8] text-[#2C190F] border border-[#D9CABE] transition-colors group"
           >
             <span>View Full Specifications</span>
             <ArrowRight className="w-4 h-4 ml-1.5 group-hover:translate-x-1 transition-transform" />

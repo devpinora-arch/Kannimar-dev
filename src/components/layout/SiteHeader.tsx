@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, Sprout } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { DesktopNavigation, MobileNavigation } from './Navigation';
+import { HeaderAuthActions } from './HeaderAuthActions';
 
 export const SiteHeader: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -21,46 +22,42 @@ export const SiteHeader: React.FC = () => {
         isScrolled ? 'shadow-md border-b border-[#D9CABE]/60' : 'border-b border-[#D9CABE]/30'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-[68px] md:h-[72px] lg:h-20 transition-all duration-200">
           {/* Brand Logo on Left */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-[#496845] rounded-md p-1"
-            aria-label="KANNIMAR Agro Processing Home"
+            className="site-header-brand focus:outline-hidden focus:ring-2 focus:ring-[#496845] rounded-md py-1"
+            aria-label="Kannimar Agro Processing"
           >
-            <div className="w-10 h-10 rounded-full bg-[#496845] flex items-center justify-center text-white shadow-xs group-hover:bg-[#3C5638] transition-colors">
-              <Sprout className="w-5 h-5" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-serif text-2xl font-bold tracking-tight text-[#2C190F] leading-tight">
-                KANNIMAR
-              </span>
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#496845] -mt-0.5">
-                Agro Processing
-              </span>
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Kannimar Agro Processing"
+              className="site-header-logo object-contain transition-opacity hover:opacity-95"
+            />
           </Link>
 
           {/* Center Navigation Links */}
           <DesktopNavigation />
 
-          {/* Right Header Action CTA */}
+          {/* Right Header Action CTA & User Menu */}
           <div className="hidden lg:flex items-center gap-4">
+            <HeaderAuthActions />
             <Link
               to="/request-sample"
-              className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold rounded-lg text-white bg-[#496845] hover:bg-[#3C5638] transition-colors shadow-xs hover:shadow-sm"
+              className="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold rounded-lg text-white bg-[#496845] hover:bg-[#3C5638] transition-colors shadow-xs hover:shadow-sm"
             >
               Request a Sample
             </Link>
           </div>
 
-          {/* Mobile Hamburger Button */}
-          <div className="flex items-center lg:hidden">
+          {/* Mobile Hamburger & Actions Button */}
+          <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden">
+            <HeaderAuthActions />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="p-2 rounded-lg text-[#2C190F] hover:bg-[#EBF2EC] focus:outline-none focus:ring-2 focus:ring-[#496845]"
+              className="p-1.5 sm:p-2 rounded-lg text-[#2C190F] hover:bg-[#EBF2EC] focus:outline-none focus:ring-2 focus:ring-[#496845]"
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
             >

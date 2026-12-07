@@ -1,51 +1,71 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, PackageCheck, FileSpreadsheet, ShieldAlert } from 'lucide-react';
-import { ProductService } from '../services/productService';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  PackageCheck,
+  FileSpreadsheet,
+  ShieldAlert,
+  ShoppingBag,
+  Check,
+  Plus,
+  Minus,
+} from 'lucide-react';
+import { useProductBySlug, useRelatedProducts } from '../query/useProductsQuery';
+import { OptimizedImage } from '../components/common/OptimizedImage';
+import { getThumbnailUrl } from '../utils/imageUtils';
 import type { Product } from '../types/product';
 import { Breadcrumb, ApplicationChip } from '../components/common/CommonUI';
 import { PageContainer, LoadingState } from '../components/common/LayoutUtils';
 import { PrimaryButton, WhatsAppButton } from '../components/common/Buttons';
 import { NotFoundPage } from './NotFoundPage';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { BUSINESS_CONFIG, BUSINESS_CONTACT } from '../config/businessConfig';
 
 export const ProductDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [notFound, setNotFound] = useState<boolean>(false);
+  const { data: product, isLoading, isError } = useProductBySlug(slug);
+  const { data: relatedProducts = [] } = useRelatedProducts(product?.slug, product?.categoryId, 3);
+
+  const [selectedImage, setSelectedImage] = useState<string>('');
+  const [quantity, setQuantity] = useState<number>(1);
+  const [adding, setAdding] = useState<boolean>(false);
+  const [added, setAdded] = useState<boolean>(false);
+
+  const { addToCart } = useCart();
+  const { isAuthenticated, user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchProduct = async () => {
-      if (!slug) {
-        setNotFound(true);
-        setIsLoading(false);
-        return;
-      }
+    if (product) {
+      setSelectedImage(product.imageUrl || product.image || (product.images && product.images[0]) || '');
+      document.title = `${product.name} | KANNIMAR Agro Processing`;
+    }
+  }, [product]);
 
-      setIsLoading(true);
-      try {
-        const item = await ProductService.getProductBySlug(slug);
-        if (!item) {
-          setNotFound(true);
-        } else {
-          setProduct(item);
-          setNotFound(false);
-          document.title = `${item.name} | KANNIMAR Agro Processing`;
+  const handleAddToCart = async () => {
+    if (!product) return;
+    if (!isAuthenticated) {
+      navigate(`/login?redirect=/products/${product.slug}`);
+      return;
+    }
+    if (user?.role === 'ADMIN') {
+      alert('Admin accounts cannot manage customer shopping carts. Please use a customer account.');
+      return;
+    }
 
-          // Fetch related products
-          const related = await ProductService.getRelatedProducts(item.slug, item.categoryId, 3);
-          setRelatedProducts(related);
-        }
-      } catch {
-        setNotFound(true);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchProduct();
-  }, [slug]);
+    try {
+      setAdding(true);
+      await addToCart(product.id, quantity);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    } catch (err: any) {
+      alert(err.message || 'Failed to add item to cart');
+    } finally {
+      setAdding(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -55,12 +75,12 @@ export const ProductDetailsPage: React.FC = () => {
     );
   }
 
-  if (notFound || !product) {
+  if (isError || !product) {
     return <NotFoundPage />;
   }
 
-  // Pre-filled WhatsApp message per Step 9
-  const whatsappNumber = import.meta.env.VITE_WHATSAPP_PHONE || '919999999999';
+  // Pre-filled WhatsApp message
+  const whatsappNumber = BUSINESS_CONFIG.whatsappNumber;
 
   return (
     <div className="py-10 bg-[#F8F6F0]">
@@ -91,17 +111,54 @@ export const ProductDetailsPage: React.FC = () => {
             {/* Left Column: Image Gallery Preview */}
             <div className="lg:col-span-5 flex flex-col gap-4">
               <div className="relative rounded-2xl overflow-hidden bg-stone-100 aspect-4/3 shadow-sm border border-[#D9CABE]/50">
-                <img
-                  src={product.imageUrl || product.image}
+                <OptimizedImage
+                  src={selectedImage || product.imageUrl || product.image}
                   alt={`${product.name} - ${product.category}`}
-                  className="w-full h-full object-cover"
+                  priority={true}
+                  width={800}
+                  height={600}
+                  responsiveWidths={[400, 800, 1200]}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="transition-all duration-300"
                 />
-                <div className="absolute top-4 left-4">
+                <div className="absolute top-4 left-4 flex gap-1 pointer-events-none">
                   <span className="text-xs uppercase font-bold tracking-wider px-3.5 py-1.5 rounded-full bg-[#496845] text-white shadow-xs">
                     {product.category}
                   </span>
+                  {product.productCode && (
+                    <span className="text-xs font-mono font-medium px-2.5 py-1.5 rounded-full bg-white/95 text-stone-800 shadow-xs">
+                      {product.productCode}
+                    </span>
+                  )}
                 </div>
               </div>
+
+              {/* Thumbnails if multiple images exist */}
+              {product.images && product.images.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {product.images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setSelectedImage(img)}
+                      className={`relative w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all ${
+                        selectedImage === img
+                          ? 'border-[#2D4739] ring-2 ring-[#2D4739]/30'
+                          : 'border-stone-200 hover:border-stone-400 opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={getThumbnailUrl(img, 120)}
+                        alt={`Thumbnail ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        width={64}
+                        height={64}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
 
               {/* Quality & Traceability Callout */}
               <div className="p-4 rounded-xl bg-[#FAF6ED] border border-[#D9CABE]/60 text-xs text-[#736760] space-y-1">
@@ -119,9 +176,29 @@ export const ProductDetailsPage: React.FC = () => {
                 <span className="text-xs uppercase font-bold tracking-widest text-[#ED8619] block mb-1">
                   Kannimar Ingredient Dossier
                 </span>
-                <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2C190F] tracking-tight mb-2">
-                  {product.name}
-                </h1>
+                <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
+                  <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#2C190F] tracking-tight">
+                    {product.name}
+                  </h1>
+                  {product.unitPrice !== undefined && product.unitPrice > 0 && (
+                    <div className="text-right">
+                      <div className="font-serif font-bold text-2xl text-[#2D4739]">
+                        ₹{product.unitPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        <span className="text-xs font-sans text-stone-500 font-normal ml-1">/ unit</span>
+                      </div>
+                      <div className="text-xs text-stone-600 font-medium mt-0.5">
+                        {product.gstMode === 'GST_EXCLUDED'
+                          ? `+ ${product.gstPercentage || 5}% GST (Excl.)`
+                          : `Incl. ${product.gstPercentage || 5}% GST`}
+                        {product.hsnCode && (
+                          <span className="ml-2 font-mono text-[11px] text-stone-500 bg-stone-100 px-1.5 py-0.5 rounded">
+                            HSN: {product.hsnCode}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
                 {product.botanicalName && (
                   <p className="text-sm italic text-[#736760]">
                     Botanical Name: {product.botanicalName}
@@ -132,6 +209,55 @@ export const ProductDetailsPage: React.FC = () => {
               <p className="text-base text-[#4A3E38] leading-relaxed mb-6">
                 {product.fullDescription || product.shortDescription}
               </p>
+
+              {/* Quantity Selector and Add to Cart */}
+              <div className="p-4 rounded-2xl bg-[#F8F6F0] border border-[#E3DC handle-cart] mb-6">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                  <div className="flex items-center border border-[#D9CABE] bg-white rounded-lg p-1">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      disabled={quantity <= 1}
+                      className="p-2 hover:bg-stone-100 rounded text-stone-700 disabled:opacity-40"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="w-12 text-center font-bold text-stone-900">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => q + 1)}
+                      className="p-2 hover:bg-stone-100 rounded text-stone-700"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleAddToCart}
+                    disabled={adding}
+                    className={`flex-1 inline-flex items-center justify-center gap-2 font-semibold text-sm py-3 px-6 rounded-xl transition-colors shadow-sm ${
+                      added
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-[#2D4739] hover:bg-[#1E3026] text-white'
+                    }`}
+                  >
+                    {added ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        <span>Added to Cart!</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-4 h-4" />
+                        <span>{adding ? 'Adding...' : `Add ${quantity} to Cart`}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
 
               {/* 3 Key Benefits */}
               <div className="mb-6">
@@ -167,7 +293,7 @@ export const ProductDetailsPage: React.FC = () => {
                   <span>Request Product Sample</span>
                 </PrimaryButton>
 
-                <WhatsAppButton phoneNumber={whatsappNumber} productName={product.name}>
+                <WhatsAppButton productName={product.name}>
                   Enquire on WhatsApp
                 </WhatsAppButton>
               </div>
@@ -200,68 +326,81 @@ export const ProductDetailsPage: React.FC = () => {
             )}
           </div>
 
-          {/* Packaging Options */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#D9CABE] shadow-xs flex flex-col justify-between">
-            <div>
-              <h3 className="font-serif text-xl font-bold text-[#2C190F] mb-4">
-                Available Commercial Packaging
-              </h3>
-              {product.packagingOptions && product.packagingOptions.length > 0 ? (
-                <ul className="space-y-3 text-sm text-[#4A3E38] mb-4">
-                  {product.packagingOptions.map((pack, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span className="text-[#ED8619] font-bold">✓</span>
-                      <span>{pack}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="flex items-start gap-2 text-xs text-[#ED8619] bg-[#FDF3E8] p-3 rounded-lg mb-4">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>Packaging specifications pending client confirmation in development data.</span>
-                </div>
-              )}
-            </div>
+          {/* Packaging & Logistics Details */}
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#D9CABE] shadow-xs">
+            <h3 className="font-serif text-xl font-bold text-[#2C190F] mb-4">
+              Commercial Packaging & Storage
+            </h3>
+            {product.packagingOptions ? (
+              <ul className="space-y-3 text-sm text-[#4A3E38] mb-6">
+                {product.packagingOptions.map((opt, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#496845] shrink-0" />
+                    <span>{opt}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-[#736760] italic mb-6">
+                Custom packaging available for multi-tonne contracts.
+              </p>
+            )}
 
-            <p className="text-xs text-[#736760] pt-4 border-t border-[#F2ECE3]">
-              Custom nitrogen flushing, palletized shrink wrapping, and private-label bulk container packaging available upon commercial agreement.
-            </p>
+            <div className="p-4 rounded-xl bg-[#FFF9F2] border border-[#F3DF9F] flex items-start gap-3">
+              <ShieldAlert className="w-5 h-5 text-[#ED8619] shrink-0 mt-0.5" />
+              <div className="text-xs text-[#736760] space-y-1">
+                <span className="font-bold text-[#2C190F] block">Handling Recommendation</span>
+                <p>
+                  Store in ambient cool conditions below 22°C and relative humidity below 60%. Protect from direct sunlight and external humidity after seal breakage.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Related Products Recommendation */}
+        {/* Related Category Ingredients */}
         {relatedProducts.length > 0 && (
-          <div className="pt-8 border-t border-[#D9CABE]">
-            <h3 className="font-serif text-2xl font-bold text-[#2C190F] mb-6">
-              Related Ingredients in {product.category}
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedProducts.map((item) => (
+          <div className="mt-16">
+            <div className="mb-6">
+              <span className="text-xs uppercase font-bold tracking-wider text-[#ED8619] block mb-1">
+                Complementary Portfolio
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2C190F]">
+                Related Botanical Powders
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {relatedProducts.map((rel) => (
                 <div
-                  key={item.id}
-                  className="bg-white rounded-2xl p-5 border border-[#D9CABE] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow"
+                  key={rel.id}
+                  className="bg-white rounded-2xl p-5 border border-[#D9CABE] hover:shadow-md transition-shadow flex flex-col justify-between"
                 >
-                  <div>
-                    <img
-                      src={item.imageUrl || item.image}
-                      alt={item.name}
-                      className="w-full h-40 object-cover rounded-xl mb-3.5"
+                  <div className="flex gap-4 items-center mb-4">
+                    <OptimizedImage
+                      src={rel.imageUrl || rel.image}
+                      alt={rel.name}
+                      width={128}
+                      height={128}
+                      className="rounded-xl shrink-0"
+                      containerClassName="w-16 h-16 rounded-xl overflow-hidden shrink-0"
                     />
-                    <span className="text-[11px] uppercase font-bold text-[#496845] block mb-1">
-                      {item.category}
-                    </span>
-                    <h4 className="font-serif text-lg font-bold text-[#2C190F] mb-1">
-                      {item.name}
-                    </h4>
-                    <p className="text-xs text-[#736760] line-clamp-2 mb-4">
-                      {item.shortDescription}
-                    </p>
+                    <div>
+                      <h4 className="font-serif font-bold text-[#2C190F] text-base">{rel.name}</h4>
+                      <p className="text-xs text-[#736760] line-clamp-1">{rel.shortDescription}</p>
+                      {rel.unitPrice !== undefined && rel.unitPrice > 0 && (
+                        <p className="text-xs font-bold text-[#2D4739] mt-0.5">
+                          ₹{rel.unitPrice.toLocaleString('en-IN')}
+                        </p>
+                      )}
+                    </div>
                   </div>
                   <Link
-                    to={`/products/${item.slug}`}
-                    className="text-xs font-bold text-[#ED8619] hover:underline"
+                    to={`/products/${rel.slug}`}
+                    className="text-xs font-semibold text-[#496845] hover:text-[#2C190F] inline-flex items-center gap-1 mt-auto"
                   >
-                    View Specifications →
+                    <span>View Dossier</span>
+                    <ArrowLeft className="w-3 h-3 rotate-180" />
                   </Link>
                 </div>
               ))}
@@ -272,5 +411,3 @@ export const ProductDetailsPage: React.FC = () => {
     </div>
   );
 };
-
-export default ProductDetailsPage;

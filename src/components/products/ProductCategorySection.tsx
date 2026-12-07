@@ -61,11 +61,19 @@ export const ProductCategorySection: React.FC<ProductCategorySectionProps> = ({
         </div>
 
         {/* 3-Column Desktop Product Grid, 2-Col Tablet, 1-Col Mobile */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {products.map((prod) => (
-            <ProductCard key={prod.id} product={prod} theme={category.theme} />
-          ))}
-        </div>
+        {products.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {products.map((prod) => (
+              <ProductCard key={prod.id} product={prod} theme={category.theme} />
+            ))}
+          </div>
+        ) : (
+          <div className="p-6 bg-white/60 rounded-2xl border border-dashed border-[#D9CABE] text-center">
+            <p className="text-xs text-[#736760] italic">
+              Seasonal harvest in progress. New batch specifications for {category.name} will be published shortly.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
